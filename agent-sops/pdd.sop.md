@@ -6,12 +6,14 @@ This sop guides you through the process of transforming a rough idea into a deta
 
 ## Parameters
 
-- **rough_idea** (required): The initial concept or idea you want to develop into a detailed design
+- **rough_idea** (optional): The initial concept to develop into a detailed design. Required when starting a new project.
 - **project_name** (optional): A short, descriptive name for the project. If not provided, will be generated from the rough idea
 - **project_dir** (optional, default: ".agents/planning/{project_name}"): The base directory where all project files will be stored
+- **resume_from** (optional): Existing PDD project directory to continue in this session
 
 **Constraints for parameter acquisition:**
-- You MUST ask for all required parameters upfront in a single prompt rather than one at a time
+- If `resume_from` is provided, you MUST use that directory as `project_dir` and follow **Resume an existing project** below before writing any files or asking for a new idea
+- For a new project, you MUST ask for `rough_idea` upfront if it was not provided
 - You MUST support multiple input methods including:
   - Direct input: Text provided directly in the conversation
   - File path: Path to a local file containing the rough idea
@@ -39,6 +41,7 @@ Set up a directory structure to organize all artifacts created during the proces
   - {project_dir}/research/ (directory for research notes)
   - {project_dir}/design/ (directory for design documents)
   - {project_dir}/implementation/ (directory for implementation plans)
+- You MUST create {project_dir}/implementation/progress.md with the current PDD step and next action. Throughout planning, update this note at each step transition and before waiting for user input. Include the relevant artifact and any pending question or decision.
 - You MUST notify the user when the structure has been created
 - You MUST prompt the user to add all project files ({project_dir}/**/*.md) to the agent's context using whatever mechanism their agent provides (e.g., a context command, attaching files, or equivalent)
 - You MUST explain that this will ensure all project files remain in context throughout the process
@@ -198,6 +201,9 @@ Create a structured implementation plan with a series of steps for implementing 
 - You MUST ensure the plan covers all aspects of the design
 - You SHOULD sequence steps to validate core functionality early
 - You MUST ensure the checklist items correspond directly to the steps in the implementation plan
+- You MUST leave implementation steps unchecked when creating the plan because planning a step does not complete it.
+- You MUST include handoff instructions in the plan for the agent carrying it out. Update progress.md when starting a step, when blocked or pausing, and on completion. Record the step number, work done, checks run and their results, any blocker, and the next action.
+- The handoff instructions MUST require the implementer to check off a step in plan.md only after meeting its objective and verifying its required tests and demo. Update both files before starting the next step, or record that no steps remain.
 
 ### 8. Summarize and Present Results
 
@@ -209,7 +215,17 @@ Provide a summary of all artifacts created and next steps.
 - You MUST provide a brief overview of the design and implementation plan
 - You MUST suggest next steps for the user
 - You SHOULD highlight any areas that may need further refinement
-- You MUST present this summary to the user in the conversation
+- You MUST present this summary to the user in the conversation and update progress.md to show that planning is complete and identify the first pending implementation step
+
+### Resume an existing project
+
+Use this path only when `resume_from` is supplied.
+
+**Constraints:**
+- You MUST read {project_dir}/implementation/progress.md, if present, and check the artifacts it names. For an unfinished planning phase, return to the recorded step and pending question, preserving that step's user confirmation requirements.
+- To resume implementation, you MUST read {project_dir}/implementation/plan.md. If you cannot find the plan, stop and ask the user where to resume before writing any files.
+- You MUST compare the checklist and progress notes with the relevant work and test results. If notes are missing or disagree with the work, explain what you can verify and ask the user to resolve any uncertainty before updating either file.
+- You MUST summarize the last verified step, blockers, and next action. If all steps are verified complete, report completion and stop. Otherwise, once the user confirms where to continue, create or update progress.md and follow the Step 7 handoff instructions for the next implementation step the user authorizes.
 
 ## Examples
 
@@ -252,6 +268,7 @@ I've completed the transformation of your rough idea into a detailed design with
     - detailed-design.md
   - implementation/
     - plan.md (includes implementation checklist)
+    - progress.md (current step and next action)
   - summary.md (this document)
 
 ## Key Design Elements
@@ -271,6 +288,12 @@ The implementation plan breaks down the work into 12 incremental steps, starting
 
 Would you like me to explain any specific part of the design or implementation plan in more detail?
 ```
+
+### Example: Resume in a new session
+
+`resume_from: .agents/planning/template-feature`
+
+If Step 1 is checked off and Step 2 is paused on a failing validation test, inspect that test and the unfinished work. Report Step 2 as pending and propose fixing the failure as the next action.
 
 ## Troubleshooting
 
