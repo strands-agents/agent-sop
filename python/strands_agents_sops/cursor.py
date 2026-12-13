@@ -38,7 +38,7 @@ def generate_cursor_commands(output_dir: str, sop_paths: str | None = None):
 
         if command_name not in processed_sops:
             processed_sops.add(command_name)
-            content = sop_file.read_text()
+            content = sop_file.read_text(encoding="utf-8")
 
             # Extract overview/description
             overview_match = re.search(

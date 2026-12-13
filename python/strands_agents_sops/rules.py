@@ -8,7 +8,7 @@ def get_sop_format() -> str:
         Content of the agent-sop-format.md rule file.
     """
     rule_file = Path(__file__).parent / "rules" / "agent-sop-format.md"
-    return rule_file.read_text()
+    return rule_file.read_text(encoding="utf-8")
 
 
 def output_rules():
