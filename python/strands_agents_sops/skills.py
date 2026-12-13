@@ -33,7 +33,7 @@ def generate_agent_skills(output_dir: str, sop_paths: str | None = None):
 
         if skill_name not in processed_sops:
             processed_sops.add(skill_name)
-            content = sop_file.read_text()
+            content = sop_file.read_text(encoding="utf-8")
 
             # Extract overview/description
             overview_match = re.search(
@@ -64,5 +64,5 @@ description: {description}
 """
 
     skill_file = skill_dir / "SKILL.md"
-    skill_file.write_text(frontmatter + content)
+    skill_file.write_text(frontmatter + content, encoding="utf-8")
     print(f"Created Agent Skill: {skill_file}")
