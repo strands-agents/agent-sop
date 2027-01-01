@@ -12,7 +12,7 @@ license = {text = "Apache-2.0"}
 dependencies = [
     # Supports both mcp 1.x and 2.x (2.0.0 renamed FastMCP to MCPServer); the
     # upper bound keeps a future major from breaking installs again.
-    "mcp>=1.20.0,<3.0.0",
+    "mcp>=1.30.0,<3.0.0",
 ]
 
 [project.scripts]
@@ -52,7 +52,7 @@ mcp = ["1", "2"]
 
 [tool.hatch.envs.hatch-test.overrides]
 matrix.mcp.extra-dependencies = [
-    { value = "mcp>=1.20.0,<2.0.0", if = ["1"] },
+    { value = "mcp>=1.30.0,<2.0.0", if = ["1"] },
     { value = "mcp>=2.0.0,<3.0.0", if = ["2"] },
 ]
 
