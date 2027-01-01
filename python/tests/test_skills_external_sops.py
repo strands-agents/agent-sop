@@ -95,6 +95,37 @@ Test step content.
                 )
                 assert "# External Test SOP" in skill_content
 
+    def test_generates_into_missing_nested_output_dir(self):
+        """#79: --output-dir parents must be created, like the commands generator.
+
+        The documented Codex user-scope location (~/.agents/skills) fails on a
+        machine where ~/.agents does not exist yet: mkdir without parents=True
+        raises FileNotFoundError before anything is written.
+        """
+        with tempfile.TemporaryDirectory() as temp_dir:
+            external_sop = """# Nested Dir Test SOP
+
+## Overview
+Verifies skills generation creates missing parent directories.
+
+## Parameters
+- **test_param** (required): Test parameter
+
+## Steps
+### 1. Test Step
+Test step content.
+"""
+            (Path(temp_dir) / "nested-dir-test.sop.md").write_text(external_sop)
+
+            with tempfile.TemporaryDirectory() as output_root:
+                # Two missing intermediate segments, like ~/.agents/skills.
+                output_dir = Path(output_root) / "agents" / "skills"
+                generate_agent_skills(str(output_dir), sop_paths=temp_dir)
+
+                skill_file = output_dir / "nested-dir-test" / "SKILL.md"
+                assert skill_file.exists()
+                assert "name: nested-dir-test" in skill_file.read_text()
+
     def test_external_sop_overrides_builtin(self):
         """Test that external SOP overrides built-in SOP with same name"""
         with tempfile.TemporaryDirectory() as temp_dir:
